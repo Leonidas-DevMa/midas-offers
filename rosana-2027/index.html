@@ -453,19 +453,29 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
   }
   var cancelBtn = '<button type="button" class="btn btn-ghost btn-block" data-act="close">Άκυρο</button>';
 
+  function listJoin(a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' και ' + a[a.length - 1] : a.join(''); }
   function openChain(hid) {
     var h = H[hid], cs = chains(hid);
     if (!cs.length) { openSheet(h.name, '<p>Το διαμέρισμα ' + esc(h.name) + ' δεν είναι διαθέσιμο σε κανένα από τα προγράμματα που χρειάζεσαι.</p>' + cancelBtn); return; }
     pending = { type: 'chain', hid: hid, cs: cs };
     var used = PROGS.some(function (p) { return has(p.id, hid); });
-    openSheet(h.name + ' συνεχόμενα',
-      '<p>Το διαμέρισμα ' + esc(h.name) + ' (' + h.ppl + ' άτομα) φιλοξενεί τις ομάδες σου τη μία μετά την άλλη. Διάλεξε διάστημα:</p>' +
+    var na = PROGS.filter(function (p) { return isClosed(hid, p.id) && state.group[p.id] > 0; }).map(function (p) { return p.short; });
+    var multi = cs.some(function (c) { return c.set.length > 1; });
+    var full = cs.some(function (c) { return c.set.length > 1 && !c.gaps.length; });
+    var who = 'Το διαμέρισμα ' + esc(h.name) + ' (' + h.ppl + ' άτομα)', naTxt = 'δεν είναι διαθέσιμο ' + listJoin(na);
+    var intro, title = h.name + ' συνεχόμενα';
+    if (full) intro = who + ' φιλοξενεί τις ομάδες σου τη μία μετά την άλλη, χωρίς διακοπή. Διάλεξε διάστημα:';
+    else if (multi) { title = h.name + ': όσο γίνεται συνεχόμενα'; intro = who + (na.length ? ' ' + naTxt + ', οπότε δεν γίνεται χωρίς διακοπή' : ': τα προγράμματα δεν κολλάνε το ένα με το άλλο, οπότε υπάρχει διακοπή') + '. Μπορείς να το κλείσεις για:'; }
+    else { title = h.name + ': ένα πρόγραμμα'; intro = who + (na.length ? ' ' + naTxt + ', οπότε' : '') + ' χωράει μία ομάδα σου τη φορά. Διάλεξε πρόγραμμα:'; }
+    openSheet(title,
+      '<p>' + intro + '</p>' +
       cs.map(function (c, i) {
         var first = c.set[0], last = c.set[c.set.length - 1];
-        var tag = c.gaps.length ? ' · με κενό ' + c.gaps.map(function (g) { return dm(g[0]) + '–' + dm(g[1]); }).join(', ') : (c.set.length > 1 ? ' · χωρίς κενό' : '');
+        var head = c.gaps.length ? c.set.map(function (p) { return p.short; }).join(' + ') : dm(first.from) + ' → ' + dm(last.to);
+        var sub = '<span class="opt-sub">' + c.nights + ' βράδια' + (c.set.length > 1 ? ' · ' + c.set.length + ' προγράμματα' + (c.gaps.length ? '' : ' χωρίς διακοπή') : '') + '</span>' +
+          (c.gaps.length ? '<span class="opt-sub warn">Διακοπή ' + c.gaps.map(function (g) { return dm(g[0]) + '–' + dm(g[1]); }).join(', ') + '</span>' : '');
         return '<button type="button" class="choice" data-act="chain-apply" data-i="' + i + '">' +
-          '<span><span class="opt-name">' + dm(first.from) + ' → ' + dm(last.to) + ' · ' + c.nights + ' βράδια</span>' +
-          '<span class="opt-sub">' + c.set.map(function (p) { return p.short; }).join(' → ') + tag + '</span></span>' +
+          '<span><span class="opt-name">' + head + '</span>' + sub + '</span>' +
           '<span class="opt-price">' + eur(c.nights * h.pp * h.ppl) + '</span><span class="opt-check" aria-hidden="true"></span></button>';
       }).join('') +
       (used ? '<p class="small">Αντικαθιστά τις τωρινές επιλογές σου για το διαμέρισμα ' + esc(h.name) + '.</p>' : '') + cancelBtn);
