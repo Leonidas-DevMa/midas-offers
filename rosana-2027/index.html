@@ -66,6 +66,8 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
 .meta li.ppl{background:var(--cream);color:var(--gold-ink);font-weight:700}
 .price{margin:0 0 12px;font-size:14px;color:#3F4650}
 .price b{font-size:18px;color:var(--ink)}
+.season{display:block;margin-top:4px;font-size:13px;color:var(--gold-ink)}
+.season b{font-size:14px;color:var(--gold-ink)}
 .house-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
 .house-actions .btn{min-height:44px;padding:10px 8px;font-size:14px}
 .prog{border:1px solid var(--line);border-radius:var(--r);margin:0 0 16px;overflow:hidden;scroll-margin-top:12px}
@@ -211,7 +213,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
   'use strict';
 
   /* ===== ΣΤΟΙΧΕΙΑ: όλες οι αλλαγές γίνονται εδώ ===== */
-  var CFG = { version: '2026-12-09', pricesDate: '9/12/2026', wa: '306983098610' };
+  var CFG = { version: '2026-12-09b', pricesDate: '9/12/2026', wa: '306983098610' };
   var HOUSES = [
     { id: 'hermes',    name: 'Ερμής',      area: 'Αριστοτέλους',  addr: 'Εγνατία 57, 546 31',        bedrooms: 3, beds: '2 διπλά + 2 μονά', ppl: 4, pp: 38, ab: '753720880732440002',  rating: '4,91' },
     { id: 'estia',     name: 'Εστία',      area: 'Λευκός Πύργος', addr: 'Νικηφόρου Φωκά 17, 546 21', bedrooms: 3, beds: '2 διπλά + 2 μονά', ppl: 4, pp: 38, ab: '1141208784907753517', rating: '4,90' },
@@ -229,6 +231,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
     { id: 'p6', from: '2027-06-03', to: '2027-07-17' }
   ];
   var CLOSED = { hermes: ['p1', 'p2', 'p4'], estia: ['p1', 'p3', 'p5', 'p6'] };
+  var SEASON = { label: 'το καλοκαίρι', progs: ['p5', 'p6'], pp: { hermes: 40, estia: 40 } }; // €/άτομο στα καλοκαιρινά προγράμματα
   var CORE = ['kassandra', 'calypso', 'afroditi', 'poseidon'];
   var PRESET = { p1: CORE, p2: ['estia'].concat(CORE), p6: ['hermes'].concat(CORE), p3: ['hermes'] };
   var DEF_GROUP = 15, MAX_GROUP = 60, KEY = 'midas-rosana-2027';
@@ -245,6 +248,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
   function dm(iso) { var x = iso.split('-'); return (+x[2]) + '/' + (+x[1]); }
   function overlap(p, q) { return p.from < q.to && q.from < p.to; } // ίδια μέρα αναχώρηση/άφιξη = επιτρέπεται
   function isClosed(hid, pid) { return (CLOSED[hid] || []).indexOf(pid) !== -1; }
+  function ppOf(hid, pid) { return (SEASON.progs.indexOf(pid) !== -1 && SEASON.pp[hid]) || H[hid].pp; }
   function eur(n) { return '€' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function plural(n, one, many) { return n === 1 ? one : many; }
@@ -259,7 +263,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
   }
   function totals(pid) {
     var ppl = 0, night = 0;
-    state.sel[pid].forEach(function (hid) { ppl += H[hid].ppl; night += H[hid].ppl * H[hid].pp; });
+    state.sel[pid].forEach(function (hid) { ppl += H[hid].ppl; night += H[hid].ppl * ppOf(hid, pid); });
     return { ppl: ppl, night: night, cost: night * P[pid].nights, left: state.group[pid] - ppl };
   }
   function leftText(t) {
@@ -379,7 +383,11 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
         '<div class="house-top"><h3>' + esc(h.name) + '</h3><span class="rating" aria-label="Βαθμολογία Airbnb ' + h.rating + '">★ ' + h.rating + '</span></div>' +
         '<p class="addr"><a href="' + mapsUrl(h) + '" target="_blank" rel="noopener">' + esc(h.addr) + '</a> · ' + esc(h.area) + '</p>' +
         '<ul class="meta"><li>' + h.bedrooms + ' υπνοδωμάτια</li><li>' + esc(h.beds) + '</li><li class="ppl">' + h.ppl + ' άτομα</li></ul>' +
-        '<p class="price"><b>' + eur(h.pp) + '</b> / άτομο τη βραδιά · ' + eur(h.pp * h.ppl) + ' / διαμέρισμα</p>' +
+        '<p class="price"><b>' + eur(h.pp) + '</b> / άτομο τη βραδιά · ' + eur(h.pp * h.ppl) + ' / διαμέρισμα' +
+        (function () {
+          var sp = SEASON.pp[h.id], open = SEASON.progs.filter(function (pid) { return !isClosed(h.id, pid); });
+          return sp && open.length ? '<span class="season">' + open.map(function (pid) { return P[pid].short; }).join(' και ') + ': <b>' + eur(sp) + '</b> / άτομο · ' + eur(sp * h.ppl) + ' / διαμέρισμα</span>' : '';
+        })() + '</p>' +
         '<div class="house-actions"><a class="btn btn-ghost" href="https://www.airbnb.gr/rooms/' + h.ab + '" target="_blank" rel="noopener">Φωτογραφίες ›</a>' +
         '<button type="button" class="btn btn-line" data-act="chain" data-h="' + h.id + '" data-key="chain-' + h.id + '">Κλείσε το συνεχόμενα</button></div>' +
         '</article>';
@@ -388,7 +396,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
 
   function optHtml(p, h) {
     var on = has(p.id, h.id), closed = isClosed(h.id, p.id), lock = (!on && !closed) ? lockedBy(h.id, p.id) : null;
-    var cls = 'opt', sub = h.ppl + ' άτομα · ' + eur(h.pp) + '/άτομο τη βραδιά', price = eur(h.pp * h.ppl * p.nights);
+    var pp = ppOf(h.id, p.id), cls = 'opt', sub = h.ppl + ' άτομα · ' + eur(pp) + '/άτομο τη βραδιά', price = eur(pp * h.ppl * p.nights);
     if (closed) { cls += ' is-closed'; sub = 'Μη διαθέσιμο αυτές τις ημερομηνίες'; price = '—'; }
     else if (on) cls += ' is-on';
     else if (lock) { cls += ' is-locked'; sub = 'Κρατημένο για ' + lock.short; }
@@ -476,7 +484,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
           (c.gaps.length ? '<span class="opt-sub warn">Διακοπή ' + c.gaps.map(function (g) { return dm(g[0]) + '–' + dm(g[1]); }).join(', ') + '</span>' : '');
         return '<button type="button" class="choice" data-act="chain-apply" data-i="' + i + '">' +
           '<span><span class="opt-name">' + head + '</span>' + sub + '</span>' +
-          '<span class="opt-price">' + eur(c.nights * h.pp * h.ppl) + '</span><span class="opt-check" aria-hidden="true"></span></button>';
+          '<span class="opt-price">' + eur(c.set.reduce(function (s, p) { return s + p.nights * ppOf(hid, p.id) * h.ppl; }, 0)) + '</span><span class="opt-check" aria-hidden="true"></span></button>';
       }).join('') +
       (used ? '<p class="small">Αντικαθιστά τις τωρινές επιλογές σου για το διαμέρισμα ' + esc(h.name) + '.</p>' : '') + cancelBtn);
   }
@@ -505,7 +513,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
       if (!t.ppl) { if (g > 0) none.push(p.short); return; }
       total += t.cost; if (t.left > 0) anyLeft = true;
       html += '<div class="sum-prog"><div class="sum-h"><b>' + p.label + '</b><span>' + p.nights + ' βράδια</span></div><ul class="sum-list">' +
-        state.sel[p.id].map(function (hid) { var h = H[hid]; return '<li><span>' + esc(h.name) + ' · ' + h.ppl + ' άτομα</span><span>' + eur(h.pp * h.ppl * p.nights) + '</span></li>'; }).join('') +
+        state.sel[p.id].map(function (hid) { var h = H[hid]; return '<li><span>' + esc(h.name) + ' · ' + h.ppl + ' άτομα</span><span>' + eur(ppOf(hid, p.id) * h.ppl * p.nights) + '</span></li>'; }).join('') +
         '</ul><div class="sum-f"><span>' + t.ppl + ' από ' + g + ' άτομα · ' + leftText(t) + '</span><b>' + eur(t.cost) + '</b></div></div>';
     });
     if (none.length) html += '<p class="small">Χωρίς διαμερίσματα από εμάς: ' + none.join(', ') + '</p>';
