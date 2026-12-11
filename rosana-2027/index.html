@@ -33,6 +33,7 @@ a{color:var(--navy);text-underline-offset:2px}
 .brand{color:var(--gold);letter-spacing:.3em;font-size:12px;font-weight:600;margin:0 0 12px}
 .hero h1{font-size:30px;line-height:1.15;margin:0 0 10px;font-weight:700}
 .hero p{margin:0;color:#E9DFC9;font-size:16px}
+.hero .badge{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;margin:0 0 12px}
 .facts{display:grid;gap:10px;margin:20px 0 4px}
 @media(min-width:620px){.facts{grid-template-columns:repeat(3,1fr)}}
 .fact{background:var(--cream);border-top:3px solid var(--gold);border-radius:0 0 10px 10px;padding:12px 14px}
@@ -121,6 +122,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
 .panel p{font-size:15px}
 .choice{border-color:var(--line);margin-top:8px}
 .choice .opt-check{border-color:var(--gold)}
+.clean-opt{border-color:var(--line);margin:0 0 10px}
 .sum-prog{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
 .sum-h{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
 .sum-h span{color:var(--muted);font-size:14px}
@@ -142,6 +144,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
   <div class="wrap">
     <p class="brand">MIDAS HOME PROJECT</p>
     <h1>Πρόταση φιλοξενίας 2027</h1>
+    <p class="badge" id="offer-badge"></p>
     <p>Για τη Ροζάνα · 6 διαμερίσματα στο κέντρο της Θεσσαλονίκης, μεταξύ Αριστοτέλους και Αγγελάκη · 30 Απριλίου – 17 Ιουλίου 2027</p>
   </div>
 </header>
@@ -184,6 +187,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
     <ul>
       <li>Κάθε διαμέρισμα φιλοξενεί μία ομάδα τη φορά. Η μία ομάδα μπορεί να φύγει και η επόμενη να έρθει την ίδια μέρα.</li>
       <li>Άφιξη μετά τις 15:00, αναχώρηση έως τις 11:00.</li>
+      <li>Αν θέλεις, καθαριότητα κάθε εβδομάδα με αλλαγή λευκών ειδών, χωρίς επιπλέον χρέωση. Το δηλώνεις στη σύνοψη.</li>
       <li>Η τιμή αφορά ολόκληρο το διαμέρισμα, για όλα τα κρεβάτια του.</li>
       <li>Οι ημερομηνίες κλειδώνουν με προκαταβολή. Τους όρους πληρωμής τους συμφωνούμε μαζί.</li>
       <li>Διαθεσιμότητα και τιμές στις <span id="prices-date"></span>.</li>
@@ -213,14 +217,14 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
   'use strict';
 
   /* ===== ΣΤΟΙΧΕΙΑ: όλες οι αλλαγές γίνονται εδώ ===== */
-  var CFG = { version: '2026-12-09b', pricesDate: '9/12/2026', wa: '306983098610' };
+  var CFG = { version: '2026-12-11', pricesDate: '11/12/2026', offer: 'Προσφορά 2.0', wa: '306983098610' };
   var HOUSES = [
-    { id: 'hermes',    name: 'Ερμής',      area: 'Αριστοτέλους',  addr: 'Εγνατία 57, 546 31',        bedrooms: 3, beds: '2 διπλά + 2 μονά', ppl: 4, pp: 38, ab: '753720880732440002',  rating: '4,91' },
-    { id: 'estia',     name: 'Εστία',      area: 'Λευκός Πύργος', addr: 'Νικηφόρου Φωκά 17, 546 21', bedrooms: 3, beds: '2 διπλά + 2 μονά', ppl: 4, pp: 38, ab: '1141208784907753517', rating: '4,90' },
-    { id: 'kassandra', name: 'Κασσάνδρα',  area: 'Λευκός Πύργος', addr: 'Ι. Δελλίου 2, 546 21',      bedrooms: 3, beds: '2 διπλά + 2 μονά', ppl: 4, pp: 30, ab: '1626134816542409831', rating: '4,82' },
-    { id: 'calypso',   name: 'Καλυψώ',     area: 'Αγίας Σοφίας',  addr: 'Εγνατία 124, 546 22',       bedrooms: 3, beds: '3 διπλά',          ppl: 3, pp: 30, ab: '1552039070659702759', rating: '4,82' },
-    { id: 'afroditi',  name: 'Αφροδίτη',   area: 'Αγίας Σοφίας',  addr: 'Εγνατία 124, 546 22',       bedrooms: 2, beds: '2 διπλά',          ppl: 2, pp: 42, ab: '614891095479087257',  rating: '4,62' },
-    { id: 'poseidon',  name: 'Ποσειδώνας', area: 'Λευκός Πύργος', addr: 'Νικηφόρου Φωκά 4, 546 21',  bedrooms: 2, beds: '2 διπλά',          ppl: 2, pp: 42, ab: '574336018505791211',  rating: '4,81' }
+    { id: 'hermes',    name: 'Ερμής',      area: 'Αριστοτέλους',  addr: 'Εγνατία 57, 546 31',        bedrooms: 3, beds: '2 διπλά + 2 μονά', ppl: 4, pp: 33, ab: '753720880732440002',  rating: '4,91' },
+    { id: 'estia',     name: 'Εστία',      area: 'Λευκός Πύργος', addr: 'Νικηφόρου Φωκά 17, 546 21', bedrooms: 3, beds: '2 διπλά + 2 μονά', ppl: 4, pp: 33, ab: '1141208784907753517', rating: '4,90' },
+    { id: 'kassandra', name: 'Κασσάνδρα',  area: 'Λευκός Πύργος', addr: 'Ι. Δελλίου 2, 546 21',      bedrooms: 3, beds: '2 διπλά + 2 μονά', ppl: 4, pp: 28, ab: '1626134816542409831', rating: '4,82' },
+    { id: 'calypso',   name: 'Καλυψώ',     area: 'Αγίας Σοφίας',  addr: 'Εγνατία 124, 546 22',       bedrooms: 3, beds: '3 διπλά',          ppl: 3, pp: 27, ab: '1552039070659702759', rating: '4,82' },
+    { id: 'afroditi',  name: 'Αφροδίτη',   area: 'Αγίας Σοφίας',  addr: 'Εγνατία 124, 546 22',       bedrooms: 2, beds: '2 διπλά',          ppl: 2, pp: 35, ab: '614891095479087257',  rating: '4,62' },
+    { id: 'poseidon',  name: 'Ποσειδώνας', area: 'Λευκός Πύργος', addr: 'Νικηφόρου Φωκά 4, 546 21',  bedrooms: 2, beds: '2 διπλά',          ppl: 2, pp: 35, ab: '574336018505791211',  rating: '4,81' }
   ];
   var PROGS = [ // με τη σειρά που τα έστειλε η Ροζάνα
     { id: 'p1', from: '2027-04-30', to: '2027-05-14' },
@@ -231,7 +235,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
     { id: 'p6', from: '2027-06-03', to: '2027-07-17' }
   ];
   var CLOSED = { hermes: ['p1', 'p2', 'p4'], estia: ['p1', 'p3', 'p5', 'p6'] };
-  var SEASON = { label: 'το καλοκαίρι', progs: ['p5', 'p6'], pp: { hermes: 40, estia: 40 } }; // €/άτομο στα καλοκαιρινά προγράμματα
+  var SEASON = { progs: ['p5', 'p6'], pp: {} }; // €/άτομο στα καλοκαιρινά προγράμματα (Προσφορά 2.0: ενιαίες τιμές)
   var CORE = ['kassandra', 'calypso', 'afroditi', 'poseidon'];
   var PRESET = { p1: CORE, p2: ['estia'].concat(CORE), p6: ['hermes'].concat(CORE), p3: ['hermes'] };
   var DEF_GROUP = 15, MAX_GROUP = 60, KEY = 'midas-rosana-2027';
@@ -254,7 +258,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
   function plural(n, one, many) { return n === 1 ? one : many; }
 
   /* ===== κατάσταση ===== */
-  function blank() { var s = { group: {}, sel: {} }; PROGS.forEach(function (p) { s.group[p.id] = DEF_GROUP; s.sel[p.id] = []; }); return s; }
+  function blank() { var s = { group: {}, sel: {}, clean: false }; PROGS.forEach(function (p) { s.group[p.id] = DEF_GROUP; s.sel[p.id] = []; }); return s; }
   var state = blank();
   function has(pid, hid) { return state.sel[pid].indexOf(hid) !== -1; }
   function lockedBy(hid, pid) {
@@ -273,6 +277,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
   }
   function validate(st) {
     var out = blank(), changed = false;
+    out.clean = !!(st && st.clean);
     PROGS.forEach(function (p) {
       var g = Number(st && st.group ? st.group[p.id] : DEF_GROUP);
       if (!Number.isInteger(g) || g < 0 || g > MAX_GROUP) { g = DEF_GROUP; changed = true; }
@@ -293,12 +298,12 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
   function encode() {
     var g = PROGS.map(function (p) { return state.group[p.id]; }).join('-');
     var s = PROGS.map(function (p) { return state.sel[p.id].reduce(function (m, hid) { return m | (1 << HIDX[hid]); }, 0); }).join('-');
-    return 'v=' + CFG.version + '&g=' + g + '&s=' + s;
+    return 'v=' + CFG.version + '&g=' + g + '&s=' + s + '&c=' + (state.clean ? 1 : 0);
   }
   function decode(hash) {
     var q; try { q = new URLSearchParams(String(hash || '').replace(/^#/, '')); } catch (e) { return null; }
     if (!q.has('s')) return null;
-    var g = (q.get('g') || '').split('-'), s = (q.get('s') || '').split('-'), st = { group: {}, sel: {}, v: q.get('v') };
+    var g = (q.get('g') || '').split('-'), s = (q.get('s') || '').split('-'), st = { group: {}, sel: {}, v: q.get('v'), clean: q.get('c') === '1' };
     PROGS.forEach(function (p, i) {
       var gv = parseInt(g[i], 10); st.group[p.id] = isNaN(gv) ? DEF_GROUP : gv;
       var m = parseInt(s[i], 10) || 0;
@@ -308,7 +313,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
   }
   function shareUrl() { return location.origin + location.pathname + '#' + encode(); }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ v: CFG.version, group: state.group, sel: state.sel })); } catch (e) { /* ιδιωτική περιήγηση */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ v: CFG.version, group: state.group, sel: state.sel, clean: state.clean })); } catch (e) { /* ιδιωτική περιήγηση */ }
     try { history.replaceState(null, '', '#' + encode()); } catch (e) { /* */ }
   }
   function load() {
@@ -352,6 +357,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
       L.push('');
     });
     L.push('Σύνολο: ' + eur(total));
+    if (state.clean) L.push('🧹 Θέλω και καθαριότητα κάθε εβδομάδα');
     L.push('', 'Η επιλογή μου: ' + shareUrl(), '(Τιμές ' + CFG.pricesDate + ')');
     return L.join('\n');
   }
@@ -369,6 +375,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
 
   function renderStatic() {
     $('prices-date').textContent = CFG.pricesDate;
+    $('offer-badge').textContent = CFG.offer + ' · ' + CFG.pricesDate;
     var parts = [], extra = [];
     PROGS.forEach(function (p) {
       var ids = PRESET[p.id]; if (!ids) return;
@@ -506,7 +513,7 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
     state = validate(state).st; closeSheet(); commit('Εφαρμόστηκε η πρότασή μας');
     var el = $('progs-h'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  function openSummary() {
+  function summaryHtml() {
     var html = '', total = 0, anyLeft = false, none = [];
     PROGS.forEach(function (p) {
       var t = totals(p.id), g = state.group[p.id];
@@ -518,12 +525,16 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
     });
     if (none.length) html += '<p class="small">Χωρίς διαμερίσματα από εμάς: ' + none.join(', ') + '</p>';
     html += '<div class="sum-total"><span>Σύνολο</span><b>' + eur(total) + '</b></div>' +
+      '<button type="button" class="opt clean-opt' + (state.clean ? ' is-on' : '') + '" data-act="clean" data-key="clean" aria-pressed="' + state.clean + '">' +
+      '<span><span class="opt-name">Θέλω καθαριότητα κάθε εβδομάδα</span><span class="opt-sub">Με αλλαγή λευκών ειδών · χωρίς επιπλέον χρέωση</span></span>' +
+      '<span class="opt-price">€0</span><span class="opt-check" aria-hidden="true"></span></button>' +
       '<p class="small">Τελικές τιμές με ΦΠΑ, δημοτικό τέλος και τέλος κλιματικής κρίσης (τιμές ' + CFG.pricesDate + '). Η επιλογή δεν είναι κράτηση· επιβεβαιώνεται από εμάς με την προκαταβολή.</p>' +
       '<a class="btn btn-primary btn-block" href="' + esc(waUrl(message())) + '" target="_blank" rel="noopener">Στείλε την επιλογή στον Λεωνίδα (WhatsApp)</a>' +
       (anyLeft ? '<a class="btn btn-line btn-block" href="' + esc(waUrl(leftMessage())) + '" target="_blank" rel="noopener">Βρες μου θέση για τα υπόλοιπα άτομα</a>' : '') +
       '<div class="row2"><button type="button" class="btn btn-ghost" data-act="copy-text">Αντιγραφή κειμένου</button><button type="button" class="btn btn-ghost" data-act="copy-link">Αντιγραφή link επιλογής</button></div>';
-    openSheet('Η επιλογή σου', html);
+    return html;
   }
+  function openSummary() { openSheet('Η επιλογή σου', summaryHtml()); }
   function copy(text, ok) {
     function fallback() {
       var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
@@ -578,6 +589,10 @@ h2{font-size:22px;line-height:1.25;color:var(--navy);margin:32px 0 4px}
         break;
       case 'clear-confirm': PROGS.forEach(function (p) { state.sel[p.id] = []; }); closeSheet(); commit('Οι επιλογές σβήστηκαν'); break;
       case 'summary': openSummary(); break;
+      case 'clean':
+        state.clean = !state.clean; save(); $('sheet-body').innerHTML = summaryHtml();
+        var cb = document.querySelector('[data-key="clean"]'); if (cb) cb.focus({ preventScroll: true });
+        break;
       case 'copy-text': copy(message(), 'Το κείμενο αντιγράφηκε'); break;
       case 'copy-link': copy(shareUrl(), 'Το link αντιγράφηκε'); break;
       case 'close': closeSheet(); break;
